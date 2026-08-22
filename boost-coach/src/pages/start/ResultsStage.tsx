@@ -7,7 +7,7 @@ import { BENCHMARK_DIST, LEVELS, levelForScore, nextLevel } from '@/data/levels'
 import { SKILLS } from '@/data/skills'
 import { useApp } from '@/lib/store'
 import { BRAND } from '@/data/site'
-import type { SkillId } from '@/types'
+import { DEMO_ORG_ID, type SkillId } from '@/types'
 import type { ProfileDraft } from './index'
 
 /* The score reveal. Nothing is written to the store until a CTA is clicked,
@@ -72,7 +72,7 @@ export default function ResultsStage({
   )
 
   const go = (path: string) => {
-    setProfile({ ...draft, createdAt: Date.now() })
+    setProfile({ ...draft, orgId: DEMO_ORG_ID, createdAt: Date.now() })
     setAssessment(result)
     navigate(path)
   }

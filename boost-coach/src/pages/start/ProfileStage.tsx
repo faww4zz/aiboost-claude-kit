@@ -5,7 +5,7 @@ import { Button, Card, Chip, Eyebrow } from '@/components/ui'
 import { useApp } from '@/lib/store'
 import { scoreAssessment } from '@/data/assessment'
 import { BRAND } from '@/data/site'
-import { DEPTS, type Dept, type Profile } from '@/types'
+import { DEMO_ORG_ID, DEPTS, type Dept, type Profile } from '@/types'
 import { cn } from '@/lib/util'
 import type { ProfileDraft } from './index'
 
@@ -143,6 +143,7 @@ export default function ProfileStage({
       industry: 'Logistics',
       goals: ['Write faster', 'Reports and analysis'],
       tools: ['ChatGPT'],
+      orgId: DEMO_ORG_ID,
       createdAt: Date.now(),
     }
     setProfile(profile)

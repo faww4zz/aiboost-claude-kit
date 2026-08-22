@@ -11,7 +11,7 @@ import ResultsStage from './ResultsStage'
    The store is only written at the very end (or via the sample-profile
    shortcut), because AppLayout bounces to /start when no profile exists. */
 
-export type ProfileDraft = Omit<Profile, 'createdAt'>
+export type ProfileDraft = Omit<Profile, 'createdAt' | 'orgId'>
 
 type Stage = 'profile' | 'assessment' | 'results'
 

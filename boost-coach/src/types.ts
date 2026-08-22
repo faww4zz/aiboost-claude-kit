@@ -35,6 +35,17 @@ export interface Skill {
 
 /* — People — */
 
+/* Multi-tenancy is baked into the data model from day one: every profile
+   belongs to an org. The testing build runs everything under DEMO_ORG_ID;
+   production scopes queries, rollups, and digests by orgId. */
+export interface Org {
+  id: string
+  name: string
+  domain?: string // verified email domain for enterprise auto-join
+}
+
+export const DEMO_ORG_ID = 'demo-org'
+
 export interface Profile {
   name: string
   role: string // job title, free text
@@ -42,6 +53,7 @@ export interface Profile {
   industry: string
   goals: string[] // selected goal chips
   tools: string[] // AI tools they already touch
+  orgId: string
   createdAt: number
 }
 

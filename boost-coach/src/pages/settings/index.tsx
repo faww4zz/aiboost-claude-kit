@@ -4,6 +4,7 @@ import { Check, Copy, ExternalLink, Lock, TriangleAlert, UserRound } from 'lucid
 import { Badge, Button, Card, EmptyState, Eyebrow, Logo, TestingPill } from '@/components/ui'
 import { useApp, type EngineId } from '@/lib/store'
 import { BRAND, TESTING_NOTICE } from '@/data/site'
+import { AUTOMATIONS, triggerLabel } from '@/config/automations'
 import { DEPTS, type Dept, type Profile } from '@/types'
 import { cn } from '@/lib/util'
 
@@ -183,7 +184,47 @@ function EngineSection() {
   )
 }
 
-/* Section 3: data controls */
+/* Section 3: the production automations registry, read straight from
+   src/config/automations.ts so the demo shows exactly what the backend
+   worker will run. */
+
+function AutomationsSection() {
+  return (
+    <Card className="p-6">
+      <div className="flex items-start justify-between gap-3">
+        <SectionHead
+          title="Background automations"
+          sub="What the production backend runs. In this build they're registered, not executing."
+        />
+        <Badge tone="neutral" className="shrink-0">
+          {AUTOMATIONS.length} registered
+        </Badge>
+      </div>
+      <ul className="mt-4 divide-y divide-line2">
+        {AUTOMATIONS.map((a) => (
+          <li key={a.slug} className="flex items-start justify-between gap-4 py-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[13.5px] font-semibold text-ink">{a.title}</span>
+                <code className="rounded bg-line2 px-1.5 py-0.5 text-[11px] text-ink2">{a.slug}</code>
+              </div>
+              <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink2">{a.what}</p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
+              <Badge tone={a.status === 'live' ? 'good' : 'neutral'}>{a.status === 'live' ? 'Live' : 'Planned'}</Badge>
+              <span className="text-[11px] text-ink3 tnum">{triggerLabel(a.trigger)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-ink3">
+        Runs on a Trigger.dev worker in production, scoped per org. Full architecture in docs/PRODUCTION.md.
+      </p>
+    </Card>
+  )
+}
+
+/* Section 4: data controls */
 
 function DataSection() {
   const navigate = useNavigate()
@@ -285,6 +326,8 @@ export default function SettingsPage() {
           </Card>
 
           <EngineSection />
+
+          <AutomationsSection />
 
           <DataSection />
 

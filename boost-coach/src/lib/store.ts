@@ -15,7 +15,9 @@ interface AppState {
   chat: Record<CoachMode, CoachMessage[]>
   customUseCases: UseCase[]
   engineId: EngineId
-  apiKeys: { claude?: string; openai?: string }
+  /* Provider API keys deliberately have no home in this store: they live
+     server-side behind the backend worker in production, never in the
+     browser. See src/config/automations.ts and docs/PRODUCTION.md. */
 
   setProfile: (p: Profile) => void
   setAssessment: (r: AssessmentResult) => void
@@ -57,7 +59,6 @@ export const useApp = create<AppState>()(
       chat: emptyChat(),
       customUseCases: [],
       engineId: 'mock',
-      apiKeys: {},
 
       setProfile: (p) => set({ profile: p }),
       setAssessment: (r) => set({ assessment: r }),
@@ -81,7 +82,6 @@ export const useApp = create<AppState>()(
           chat: emptyChat(),
           customUseCases: [],
           engineId: 'mock',
-          apiKeys: {},
         }),
     }),
     {
