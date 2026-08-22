@@ -168,6 +168,34 @@ export interface PracticeRubric {
   strongerPrompt: string // rewritten version
 }
 
+/* — Wins (application evidence: the Success Case Method impact profile) — */
+
+export interface Win {
+  id: string
+  task: string // the real work task it ran on
+  useCaseId?: string // linked library recipe, if any
+  tool: string
+  minutesSaved: number // per run, user-estimated
+  artifactNote?: string // what was produced, one line
+  managerStatus: 'private' | 'sent' | 'confirmed' // manager confirmation state
+  at: number
+}
+
+export interface SavedPrompt {
+  id: string
+  text: string
+  score: number // rubric overall at save time
+  strongerText?: string
+  at: number
+}
+
+/* — Daily loop — */
+
+export interface DayLog {
+  reps: number
+  kinds: string[] // 'coach' | 'practice' | 'lesson' | 'review' | 'win' | 'usecase'
+}
+
 /* — Certifications — */
 
 export interface Certification {
@@ -175,7 +203,7 @@ export interface Certification {
   name: string
   requirement: string
   blurb: string
-  earned: (state: { score: number; completedLessons: string[] }) => boolean
+  earned: (state: { score: number; completedLessons: string[]; wins: number }) => boolean
 }
 
 /* — Team (Boost HQ) — */

@@ -71,6 +71,58 @@ export const ORG_DIST_TREND: { month: string; observer: number; explorer: number
   { month: 'Aug', observer: 0.17, explorer: 0.46, operator: 0.28, architect: 0.07, multiplier: 0.02 },
 ]
 
+/* — CFO-grade sample telemetry for Boost HQ —
+   License utilization of the AI stack the org already pays for, and the
+   verified-wins ledger. Sample data shaped like the production rollup. */
+
+export const AI_STACK = [
+  { tool: 'Microsoft Copilot', seatsPaid: 240, weeklyActive: 98, monthlyCostRM: 30, sinceBaseline: +14 },
+  { tool: 'ChatGPT Team', seatsPaid: 60, weeklyActive: 41, monthlyCostRM: 118, sinceBaseline: +11 },
+  { tool: 'Claude Team', seatsPaid: 40, weeklyActive: 29, monthlyCostRM: 130, sinceBaseline: +9 },
+] as const
+
+export function stackWaste(): { dormantSeats: number; wasteRMMonth: number } {
+  let dormantSeats = 0
+  let wasteRMMonth = 0
+  for (const t of AI_STACK) {
+    const dormant = t.seatsPaid - t.weeklyActive
+    dormantSeats += dormant
+    wasteRMMonth += dormant * t.monthlyCostRM
+  }
+  return { dormantSeats, wasteRMMonth }
+}
+
+/* Verified application wins across the cohort (Success Case Method rollup):
+   count, hours returned, and the month's exemplar profiles. */
+export const ORG_WINS = {
+  verified: 61,
+  claimed: 89,
+  hoursPerMonth: 214, // verified minutes/week × adopters, monthly
+  loadedHourlyRM: 55, // configurable in production
+  applicationRate: 0.63, // share of cohort with ≥1 verified win in 30 days
+  zeroApplication: 6, // people with no application yet
+  topBlocker: 'No manager time to confirm wins',
+  profiles: [
+    { name: 'Grace Foo', task: 'Month-end variance commentary', minutesSavedPerWeek: 90, confirmed: true, artifact: 'Commentary pack, 12 pages' },
+    { name: 'Daniel Wong', task: 'Weekly ops report', minutesSavedPerWeek: 75, confirmed: true, artifact: 'Report in team format' },
+    { name: 'Nurul Huda', task: 'CV screening summaries', minutesSavedPerWeek: 120, confirmed: true, artifact: 'Requirements-vs-evidence tables' },
+    { name: 'Marcus Tan', task: 'Campaign copy in 3 languages', minutesSavedPerWeek: 90, confirmed: false, artifact: 'Raya campaign set' },
+    { name: 'Jason Lim', task: 'Proposal drafts from discovery notes', minutesSavedPerWeek: 150, confirmed: true, artifact: '2-page proposal, client phrasing' },
+  ],
+} as const
+
+/* This week's department movement (training minutes per person, resets
+   Monday): team pride, not individual shame. */
+export const WEEK_MOVERS: { dept: Dept; minutesPerPerson: number; delta: number }[] = [
+  { dept: 'Finance', minutesPerPerson: 34, delta: +12 },
+  { dept: 'Marketing', minutesPerPerson: 31, delta: +4 },
+  { dept: 'Engineering', minutesPerPerson: 28, delta: -3 },
+  { dept: 'HR', minutesPerPerson: 24, delta: +9 },
+  { dept: 'Operations', minutesPerPerson: 19, delta: +6 },
+  { dept: 'Sales', minutesPerPerson: 17, delta: -2 },
+  { dept: 'Leadership', minutesPerPerson: 12, delta: +3 },
+]
+
 export function deptAverages(): { dept: Dept; avg: number; members: number }[] {
   const byDept = new Map<Dept, number[]>()
   for (const m of TEAM) {

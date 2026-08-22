@@ -10,6 +10,7 @@ import LessonPage from '@/pages/skills/Lesson'
 import UseCasesPage from '@/pages/usecases'
 import ProgressPage from '@/pages/progress'
 import HqPage from '@/pages/hq'
+import HqReportPage from '@/pages/hq/Report'
 import SettingsPage from '@/pages/settings'
 
 function ScrollToTop() {
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="usecases" element={<UseCasesPage />} />
           <Route path="progress" element={<ProgressPage />} />
           <Route path="hq" element={<HqPage />} />
+          <Route path="hq/report" element={<HqReportPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
