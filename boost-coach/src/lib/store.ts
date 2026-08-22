@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { AssessmentResult, CoachMessage, CoachMode, Profile, UseCase } from '@/types'
@@ -112,6 +113,25 @@ export function useProgressPct(): number {
   const done = useApp((s) => s.completedLessons.length)
   const total = Math.max(1, allLessonIds().length)
   return clamp(Math.round((done / total) * 100), 0, 100)
+}
+
+/* Coach quality: share of rated coach replies marked helpful, across all
+   modes. Production aggregates this org-wide and feeds coach tuning. */
+export function useCoachQuality(): { up: number; down: number; total: number; pct: number } {
+  const chat = useApp((s) => s.chat)
+  return useMemo(() => {
+    let up = 0
+    let down = 0
+    for (const mode of Object.keys(chat) as (keyof typeof chat)[]) {
+      for (const m of chat[mode]) {
+        if (m.role !== 'coach' || !m.rating) continue
+        if (m.rating === 'up') up += 1
+        else down += 1
+      }
+    }
+    const total = up + down
+    return { up, down, total, pct: total ? Math.round((up / total) * 100) : 0 }
+  }, [chat])
 }
 
 /* Streak: deterministic demo streak seeded by profile creation, so the app

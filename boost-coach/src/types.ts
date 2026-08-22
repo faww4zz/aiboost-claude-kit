@@ -143,6 +143,7 @@ export interface CoachMessage {
   text: string
   at: number
   card?: CoachCard
+  rating?: 'up' | 'down' // viewer feedback on coach replies; feeds the coach quality stat
 }
 
 export interface PracticeRubric {

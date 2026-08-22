@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { GraduationCap, Gauge, Lightbulb, RotateCcw, Send } from 'lucide-react'
+import { GraduationCap, Gauge, Lightbulb, RotateCcw, Send, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { Badge, Button, Card, Chip, CoachDot } from '@/components/ui'
 import { useApp, useLevel, useScore } from '@/lib/store'
 import { getEngine, type CoachContext } from '@/lib/engine'
@@ -78,7 +78,49 @@ function CardView({ card }: { card: CoachCard }) {
   )
 }
 
-function CoachRow({ msg, streamingThis, errored }: { msg: CoachMessage; streamingThis: boolean; errored: boolean }) {
+function RateButtons({ msg, onRate }: { msg: CoachMessage; onRate: (r: 'up' | 'down') => void }) {
+  return (
+    <div className="flex items-center gap-1" role="group" aria-label="Rate this reply">
+      <button
+        type="button"
+        aria-label="Helpful"
+        aria-pressed={msg.rating === 'up'}
+        onClick={() => onRate('up')}
+        className={cn(
+          'rounded-md p-1.5 transition-colors',
+          msg.rating === 'up' ? 'bg-accentsoft text-accentink' : 'text-ink3 hover:bg-line2 hover:text-ink2',
+        )}
+      >
+        <ThumbsUp className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        aria-label="Not helpful"
+        aria-pressed={msg.rating === 'down'}
+        onClick={() => onRate('down')}
+        className={cn(
+          'rounded-md p-1.5 transition-colors',
+          msg.rating === 'down' ? 'bg-line2 text-ink' : 'text-ink3 hover:bg-line2 hover:text-ink2',
+        )}
+      >
+        <ThumbsDown className="h-3.5 w-3.5" />
+      </button>
+      {msg.rating === 'down' ? <span className="pl-1 text-[11.5px] text-ink3">Noted. Aida trains on this.</span> : null}
+    </div>
+  )
+}
+
+function CoachRow({
+  msg,
+  streamingThis,
+  errored,
+  onRate,
+}: {
+  msg: CoachMessage
+  streamingThis: boolean
+  errored: boolean
+  onRate: (r: 'up' | 'down') => void
+}) {
   // Card-only follow-up messages (Discover sends a second card) align under
   // the previous bubble instead of repeating the coach mark.
   if (!msg.text && msg.card && !streamingThis) {
@@ -102,6 +144,7 @@ function CoachRow({ msg, streamingThis, errored }: { msg: CoachMessage; streamin
         </div>
         {msg.card ? <CardView card={msg.card} /> : null}
         {errored ? <Badge tone="warn">Live engine not connected</Badge> : null}
+        {msg.text && !streamingThis && !errored ? <RateButtons msg={msg} onRate={onRate} /> : null}
       </div>
     </div>
   )
@@ -291,7 +334,13 @@ export default function CoachPage() {
               m.role === 'user' ? (
                 <UserRow key={m.id} msg={m} />
               ) : (
-                <CoachRow key={m.id} msg={m} streamingThis={streaming && m.id === streamId} errored={errorIds.includes(m.id)} />
+                <CoachRow
+                  key={m.id}
+                  msg={m}
+                  streamingThis={streaming && m.id === streamId}
+                  errored={errorIds.includes(m.id)}
+                  onRate={(r) => updateMessage(mode, m.id, { rating: m.rating === r ? undefined : r })}
+                />
               ),
             )
           )}

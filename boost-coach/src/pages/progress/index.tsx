@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Award, Gauge, TrendingUp } from 'lucide-react'
 import { Badge, Button, Card, EmptyState, Eyebrow, LevelBadge, ProgressBar, TestingPill } from '@/components/ui'
 import { Bars, DistBar, Radar, ScoreDial, SEQ, SERIES, TrendChart } from '@/components/charts'
-import { useApp, useLevel, useScore, useStreak } from '@/lib/store'
+import { useApp, useCoachQuality, useLevel, useScore, useStreak } from '@/lib/store'
 import { SKILLS } from '@/data/skills'
 import { BENCHMARK_DIST, LEVELS, nextLevel } from '@/data/levels'
 import { CERTS } from '@/data/certs'
@@ -51,6 +51,7 @@ export default function ProgressPage() {
   const score = useScore()
   const level = useLevel()
   const streak = useStreak()
+  const quality = useCoachQuality()
 
   const done = completedLessons.length
   const gained = Math.round(done * 1.5)
@@ -142,7 +143,7 @@ export default function ProgressPage() {
             <TrendingUp className="h-4 w-4" />
             <span className="tnum">+{gained} pts from training</span>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
+          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
             <div>
               <div className="text-[12px] font-medium text-ink3">Lessons done</div>
               <div className="mt-0.5 text-[20px] font-semibold text-ink tnum">{done}</div>
@@ -150,6 +151,12 @@ export default function ProgressPage() {
             <div>
               <div className="text-[12px] font-medium text-ink3">Day streak</div>
               <div className="mt-0.5 text-[20px] font-semibold text-ink tnum">{streak}</div>
+            </div>
+            <div title="Share of Aida's replies you marked helpful. Rate replies in Coach.">
+              <div className="text-[12px] font-medium text-ink3">Aida helpful</div>
+              <div className="mt-0.5 text-[20px] font-semibold text-ink tnum">
+                {quality.total ? `${quality.pct}%` : '—'}
+              </div>
             </div>
           </div>
         </Card>

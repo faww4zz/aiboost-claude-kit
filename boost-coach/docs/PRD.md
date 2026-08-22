@@ -93,6 +93,7 @@ Zustand + localStorage (safe wrappers). Profile, assessment result, lesson progr
 ## 6. Later (production version)
 
 - Wire `live.ts` to Claude API (streaming, system prompt per mode, use-case context injection).
+- Coach feedback loop: in-app reply ratings (shipped in the testing build) plus a "Teach Aida" correction flow become a reviewed dataset that tunes the live coach's system prompt and intent library. The coach learns from its misses.
 - Real auth + org accounts; HQ reads real telemetry.
 - Chrome side-panel companion (Section Coach ships one; same engine, small surface).
 - Cert PDF generation, HRD Corp claim paperwork export.
