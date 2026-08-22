@@ -212,13 +212,16 @@ function AutomationsSection() {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1.5">
               <Badge tone={a.status === 'live' ? 'good' : 'neutral'}>{a.status === 'live' ? 'Live' : 'Planned'}</Badge>
-              <span className="text-[11px] text-ink3 tnum">{triggerLabel(a.trigger)}</span>
+              <span className="text-[11px] text-ink3 tnum">
+                {a.runtime === 'api-route' ? 'API route' : 'Trigger.dev'} · {triggerLabel(a.trigger)}
+              </span>
             </div>
           </li>
         ))}
       </ul>
       <p className="mt-2 text-[12.5px] leading-relaxed text-ink3">
-        Runs on a Trigger.dev worker in production, scoped per org. Full architecture in docs/PRODUCTION.md.
+        In production, chat streams through direct API routes and scheduled work runs on a Trigger.dev worker, scoped
+        per org. Full architecture in docs/PRODUCTION.md.
       </p>
     </Card>
   )

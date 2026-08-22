@@ -6,10 +6,11 @@ import type { CoachMessage } from '@/types'
    The contract (see src/config/automations.ts, slug "coach-reply", and
    docs/PRODUCTION.md):
 
-   1. The browser NEVER holds a provider key. respond() calls the backend
-      worker's coach-reply automation (POST {API_BASE}/automations/coach-reply
-      with { history, ctx }, response streamed as SSE or a Trigger.dev
-      Realtime stream).
+   1. The browser NEVER holds a provider key. respond() calls a plain
+      server-side streaming API route (POST {API_BASE}/coach/reply with
+      { history, ctx }, response streamed as SSE). Deliberately NOT a
+      Trigger.dev task: chat is latency-sensitive and per-turn, so it skips
+      the queue hop. Scheduled work is what runs on Trigger.dev.
    2. The backend owns ANTHROPIC_API_KEY, builds the system prompt from
       ctx (mode, profile, score, level, org AI policy), calls the Anthropic
       Messages API with stream: true, and forwards deltas.
