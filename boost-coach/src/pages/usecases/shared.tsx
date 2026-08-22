@@ -1,6 +1,22 @@
+import { RefreshCw } from 'lucide-react'
+import { Badge } from '@/components/ui'
+import { UPDATED_FOR } from '@/data/site'
 import { cn, initials } from '@/lib/util'
 
 /* Small pieces shared by the Use Case Studio card, detail panel, and wizard. */
+
+/* Freshness stamp: visible proof the recipe was re-tested against current
+   models. Renders nothing for content without a stamp. */
+export function FreshnessBadge({ id, className }: { id: string; className?: string }) {
+  const stamp = UPDATED_FOR[id]
+  if (!stamp) return null
+  return (
+    <Badge className={className}>
+      <RefreshCw className="h-3 w-3" />
+      Updated · {stamp}
+    </Badge>
+  )
+}
 
 export const TOOLS = ['Any chat AI', 'Claude', 'ChatGPT', 'Copilot', 'Gemini'] as const
 

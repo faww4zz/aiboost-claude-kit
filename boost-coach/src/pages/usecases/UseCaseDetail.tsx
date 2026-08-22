@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Copy, X } from 'lucide-react'
+import { Check, Copy, Trophy, X } from 'lucide-react'
 import type { UseCase } from '@/types'
 import { Avatar, Badge, Button, Eyebrow } from '@/components/ui'
-import { DIFF_LABEL, DifficultyDots } from './shared'
+import { DIFF_LABEL, DifficultyDots, FreshnessBadge } from './shared'
 
 /* Slide-over detail: everything you need to run the use case today. */
 
 export default function UseCaseDetail({
   uc,
   isCustom,
+  onLogWin,
   onClose,
 }: {
   uc: UseCase
   isCustom: boolean
+  onLogWin: () => void
   onClose: () => void
 }) {
   const [copied, setCopied] = useState(false)
@@ -65,6 +67,7 @@ export default function UseCaseDetail({
               {DIFF_LABEL[uc.difficulty]}
             </span>
             <span className="text-[12px] text-ink3">{uc.tool}</span>
+            <FreshnessBadge id={uc.id} />
           </div>
 
           <p className="text-[14px] leading-relaxed text-ink2">{uc.description}</p>
@@ -113,15 +116,21 @@ export default function UseCaseDetail({
             <p className="mt-1.5 text-[12px] text-ink3">Anything in [BRACKETS] gets replaced with your real input.</p>
           </div>
 
-          <div className="flex gap-2 pt-1">
-            <Link to="/app/coach" className="min-w-0 flex-1">
-              <Button variant="accent" className="w-full">
-                Practice this with Aida
-              </Button>
-            </Link>
-            <Button variant="outline" onClick={onClose}>
-              Close
+          <div className="flex flex-col gap-2 pt-1">
+            <Button variant="accent" className="w-full" onClick={onLogWin}>
+              <Trophy className="h-4 w-4" />
+              Log a win with this
             </Button>
+            <div className="flex gap-2">
+              <Link to="/app/coach" className="min-w-0 flex-1">
+                <Button variant="outline" className="w-full">
+                  Practice this with Aida
+                </Button>
+              </Link>
+              <Button variant="ghost" onClick={onClose}>
+                Close
+              </Button>
+            </div>
           </div>
         </div>
       </aside>

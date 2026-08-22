@@ -1,14 +1,17 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Circle, Lock, PlayCircle } from 'lucide-react'
-import { Card, Eyebrow, LevelBadge, ProgressBar } from '@/components/ui'
-import { PROGRAMS, allLessonIds } from '@/data/programs'
+import { CheckCircle2, Circle, Lock, PlayCircle, RefreshCw, RotateCcw } from 'lucide-react'
+import { Button, Card, Eyebrow, LevelBadge, ProgressBar } from '@/components/ui'
+import { PROGRAMS, allLessonIds, findLesson } from '@/data/programs'
 import { LEVELS } from '@/data/levels'
-import { useApp, useProgressPct } from '@/lib/store'
+import { UPDATED_FOR } from '@/data/site'
+import { useApp, useDueReviews, useProgressPct } from '@/lib/store'
 import type { Lesson, LevelId, Module, Program } from '@/types'
 
 /* ————— Skills Library —————
    Three programs, sequential unlocking inside each. Rows are the whole UI:
-   status icon, title, minutes. Everything else stays out of the way. */
+   status icon, title, minutes. Completed lessons come back as rusty quick
+   checks on the spaced schedule; done is never done forever. */
 
 type RowStatus = 'done' | 'locked' | 'next' | 'open'
 
@@ -40,18 +43,47 @@ function statusesForProgram(program: Program, completed: string[]): Map<string, 
   return map
 }
 
-function StatusIcon({ status }: { status: RowStatus }) {
+function StatusIcon({ status, rusty }: { status: RowStatus; rusty: boolean }) {
+  if (rusty) return <RotateCcw className="h-[17px] w-[17px] shrink-0 text-[#b97800]" />
   if (status === 'done') return <CheckCircle2 className="h-[17px] w-[17px] shrink-0 text-good" />
   if (status === 'locked') return <Lock className="h-[17px] w-[17px] shrink-0 text-ink3" />
   if (status === 'next') return <PlayCircle className="h-[17px] w-[17px] shrink-0 text-accentink" />
   return <Circle className="h-[17px] w-[17px] shrink-0 text-ink3" />
 }
 
-function LessonRow({ lesson, status }: { lesson: Lesson; status: RowStatus }) {
+/* Compact row chips. Hand-rolled at 10.5px because the Badge sizes for
+   standalone use; colors match the Badge warn/neutral tones exactly. */
+function RustyChip() {
+  return (
+    <span className="inline-flex items-center rounded-full bg-[#fdf3e0] px-2 py-px text-[10.5px] font-semibold leading-4 text-[#8a5a00]">
+      Rusty · quick check
+    </span>
+  )
+}
+
+function UpdatedChip({ stamp }: { stamp: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-line2 px-2 py-px text-[10.5px] font-semibold leading-4 text-ink2">
+      <RefreshCw className="h-2.5 w-2.5 shrink-0" />
+      Updated · {stamp}
+    </span>
+  )
+}
+
+function LessonRow({ lesson, status, rusty }: { lesson: Lesson; status: RowStatus; rusty: boolean }) {
+  const stamp = UPDATED_FOR[lesson.id]
   const inner = (
     <>
-      <StatusIcon status={status} />
-      <span className="min-w-0 flex-1 text-[13.5px] font-medium leading-snug text-ink">{lesson.title}</span>
+      <StatusIcon status={status} rusty={rusty} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13.5px] font-medium leading-snug text-ink">{lesson.title}</span>
+        {rusty || stamp ? (
+          <span className="mt-1 flex flex-wrap items-center gap-1.5">
+            {rusty ? <RustyChip /> : null}
+            {stamp ? <UpdatedChip stamp={stamp} /> : null}
+          </span>
+        ) : null}
+      </span>
       <span className="tnum shrink-0 text-[12px] text-ink3">{lesson.minutes} min</span>
     </>
   )
@@ -67,7 +99,7 @@ function LessonRow({ lesson, status }: { lesson: Lesson; status: RowStatus }) {
   }
   return (
     <Link
-      to={`/app/skills/${lesson.id}`}
+      to={rusty ? `/app/skills/${lesson.id}?review=1` : `/app/skills/${lesson.id}`}
       className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-paper"
     >
       {inner}
@@ -75,7 +107,15 @@ function LessonRow({ lesson, status }: { lesson: Lesson; status: RowStatus }) {
   )
 }
 
-function ModuleCard({ module, statuses }: { module: Module; statuses: Map<string, RowStatus> }) {
+function ModuleCard({
+  module,
+  statuses,
+  dueSet,
+}: {
+  module: Module
+  statuses: Map<string, RowStatus>
+  dueSet: Set<string>
+}) {
   const total = module.lessons.length
   const done = module.lessons.filter((l) => statuses.get(l.id) === 'done').length
   return (
@@ -83,9 +123,17 @@ function ModuleCard({ module, statuses }: { module: Module; statuses: Map<string
       <div className="text-[15px] font-bold leading-snug text-ink">{module.title}</div>
       <p className="mt-1 text-[13px] leading-relaxed text-ink2">{module.summary}</p>
       <div className="mt-3 flex-1 divide-y divide-line2">
-        {module.lessons.map((lesson) => (
-          <LessonRow key={lesson.id} lesson={lesson} status={statuses.get(lesson.id) ?? 'locked'} />
-        ))}
+        {module.lessons.map((lesson) => {
+          const status = statuses.get(lesson.id) ?? 'locked'
+          return (
+            <LessonRow
+              key={lesson.id}
+              lesson={lesson}
+              status={status}
+              rusty={status === 'done' && dueSet.has(lesson.id)}
+            />
+          )
+        })}
       </div>
       <div className="mt-4 flex items-center gap-2.5">
         <ProgressBar value={(done / Math.max(1, total)) * 100} tone={done === total ? 'good' : 'ink'} className="flex-1" />
@@ -97,7 +145,15 @@ function ModuleCard({ module, statuses }: { module: Module; statuses: Map<string
   )
 }
 
-function ProgramSection({ program, completed }: { program: Program; completed: string[] }) {
+function ProgramSection({
+  program,
+  completed,
+  dueSet,
+}: {
+  program: Program
+  completed: string[]
+  dueSet: Set<string>
+}) {
   const statuses = statusesForProgram(program, completed)
   return (
     <section className="mb-10 space-y-4">
@@ -111,7 +167,7 @@ function ProgramSection({ program, completed }: { program: Program; completed: s
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {program.modules.map((m) => (
-          <ModuleCard key={m.id} module={m} statuses={statuses} />
+          <ModuleCard key={m.id} module={m} statuses={statuses} dueSet={dueSet} />
         ))}
       </div>
     </section>
@@ -121,9 +177,13 @@ function ProgramSection({ program, completed }: { program: Program; completed: s
 export default function SkillsPage() {
   const completedLessons = useApp((s) => s.completedLessons)
   const pct = useProgressPct()
+  const due = useDueReviews()
+  const dueSet = useMemo(() => new Set(due), [due])
   const all = allLessonIds()
   const total = all.length
   const done = all.filter((id) => completedLessons.includes(id)).length
+
+  const firstDueLesson = due.length > 0 ? findLesson(due[0])?.lesson : undefined
 
   return (
     <div className="mx-auto w-full max-w-6xl animate-fadeup px-5 py-8 lg:px-8 lg:py-10">
@@ -146,9 +206,27 @@ export default function SkillsPage() {
         </Card>
       </div>
 
+      {/* Rusty checks due: the spaced retrieval queue, surfaced. */}
+      {due.length > 0 ? (
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-[#f0e0bd] bg-[#fdf3e0] px-4 py-3.5">
+          <RotateCcw className="h-[18px] w-[18px] shrink-0 text-[#8a5a00]" />
+          <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-[#6d4a05]">
+            <span className="font-bold tnum">
+              {due.length} quick check{due.length === 1 ? '' : 's'} due.
+            </span>{' '}
+            Two minutes each, that&apos;s how it sticks.
+          </p>
+          {firstDueLesson ? (
+            <Link to={`/app/skills/${firstDueLesson.id}?review=1`} className="shrink-0">
+              <Button size="sm">Start: {firstDueLesson.title}</Button>
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="mt-10">
         {PROGRAMS.map((program) => (
-          <ProgramSection key={program.id} program={program} completed={completedLessons} />
+          <ProgramSection key={program.id} program={program} completed={completedLessons} dueSet={dueSet} />
         ))}
       </div>
     </div>

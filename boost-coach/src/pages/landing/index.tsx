@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react"
+import { Fragment, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import {
+  ArrowRight,
   BarChart3,
   BookOpen,
   CalendarCheck,
@@ -16,10 +17,10 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react"
-import { Avatar, Badge, Button, Card, Chip, Logo, SectionHeading, TestingPill } from "@/components/ui"
+import { Badge, Button, Card, Chip, Logo, SectionHeading, TestingPill } from "@/components/ui"
 import { DistBar, SEQ } from "@/components/charts"
 import { BENCHMARK_DIST, LEVELS } from "@/data/levels"
-import { FAQS, TESTIMONIALS, TIERS } from "@/data/pricing"
+import { FAQS, TIERS } from "@/data/pricing"
 import { BRAND, NAV_MARKETING, TESTING_NOTICE } from "@/data/site"
 import { cn } from "@/lib/util"
 import { CoachMock, HeroMock, HqMock, StudioMock } from "./mocks"
@@ -100,8 +101,8 @@ function Hero() {
             className="mt-6 max-w-xl text-[16px] leading-relaxed text-muteddark animate-fadeup"
             style={{ animationDelay: "130ms" }}
           >
-            Rolling out tools is not the same as adoption. Boost Coach gives every employee a personal AI coach that
-            trains them on their real work, until daily use is normal.
+            You bought the seats. Adoption never comes in the box. Boost Coach gives every employee a personal coach on
+            their real work, and gives you the one score that proves the licenses pay.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3 animate-fadeup" style={{ animationDelay: "200ms" }}>
             <Link to="/start" tabIndex={-1}>
@@ -115,9 +116,13 @@ function Hero() {
               </Button>
             </Link>
           </div>
-          <p className="mt-4 text-[12.5px] text-muteddark animate-fadeup" style={{ animationDelay: "260ms" }}>
-            3 minutes. No signup in this demo.
-          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3 animate-fadeup" style={{ animationDelay: "260ms" }}>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-darkcard px-3 py-1 text-[11.5px] font-semibold leading-5 text-paperdark hairline-dark">
+              <FileCheck className="h-3.5 w-3.5 text-accent" aria-hidden />
+              HRD Corp claimable · we file the paperwork
+            </span>
+            <span className="text-[12.5px] text-muteddark">3 minutes. No signup in this demo.</span>
+          </div>
         </div>
         <HeroMock />
       </div>
@@ -126,28 +131,11 @@ function Hero() {
 }
 
 /* — 3. Trust strip — */
-const CLIENT_MARKS: { name: string; className: string }[] = [
-  { name: "KESTREL LOGISTICS", className: "text-[12.5px] font-bold tracking-[0.18em]" },
-  { name: "MYT Financial", className: "display text-[17px] tracking-tight" },
-  { name: "PetronOne", className: "text-[15.5px] font-extrabold tracking-tight" },
-  { name: "serai group", className: "text-[15px] font-semibold tracking-[0.08em]" },
-  { name: "TANJUNG MEDIA", className: "text-[12.5px] font-bold tracking-[0.14em]" },
-]
-
 function TrustStrip() {
   return (
     <section className="border-b border-line bg-card">
-      <div className={cn(CONTAINER, "py-10 lg:py-12")}>
-        <p className="text-center text-[12.5px] font-medium text-ink3">
-          Built by the team training Malaysia's workforce on AI
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-          {CLIENT_MARKS.map((m) => (
-            <span key={m.name} className={cn("select-none whitespace-nowrap text-ink3", m.className)}>
-              {m.name}
-            </span>
-          ))}
-        </div>
+      <div className={cn(CONTAINER, "py-7")}>
+        <p className="text-center text-[12.5px] font-medium text-ink3">Built by Malaysia's AI adoption partner.</p>
       </div>
     </section>
   )
@@ -194,6 +182,75 @@ function Problem() {
         <p className="mt-5 text-center text-[12.5px] text-ink3">
           Benchmarks modeled on published workforce AI-proficiency research.
         </p>
+      </div>
+    </section>
+  )
+}
+
+/* — 4b. The maths a CFO does — */
+const ROI_STEPS: { n: string; kicker: string; prefix?: string; figure: string; suffix?: string; body: string }[] = [
+  {
+    n: "01",
+    kicker: "100 Copilot seats",
+    prefix: "≈ ",
+    figure: "RM160k",
+    suffix: "/yr",
+    body: "What the licenses cost at list, used or not.",
+  },
+  {
+    n: "02",
+    kicker: "At 5% proficiency",
+    figure: "RM110k+",
+    body: "sits idle. That is the adoption gap, priced.",
+  },
+  {
+    n: "03",
+    kicker: "Your HRD levy",
+    prefix: "≈ ",
+    figure: "RM60k",
+    suffix: "/yr",
+    body: "at 100 staff. It funds a 20-champion pilot at roughly net zero cash.",
+  },
+]
+
+function CfoMaths() {
+  return (
+    <section id="roi" className="scroll-mt-24 bg-dark text-paperdark">
+      <div className={cn(CONTAINER, SECTION_PAD)}>
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="eyebrow text-accent">Run the numbers</div>
+          <h2 className="display mt-3 text-[clamp(26px,3.4vw,40px)] leading-[1.08]">The maths a CFO does</h2>
+          <p className="mt-3.5 text-[15.5px] leading-relaxed text-muteddark">
+            Three numbers your finance director can check. No slogans.
+          </p>
+        </div>
+        <div className="mt-12 grid items-stretch gap-9 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:gap-6">
+          {ROI_STEPS.map((s, i) => (
+            <Fragment key={s.n}>
+              {i > 0 && <ArrowRight className="hidden h-5 w-5 shrink-0 self-center text-muteddark lg:block" aria-hidden />}
+              <div className="border-t border-darkline pt-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="eyebrow text-muteddark">{s.kicker}</span>
+                  <span className="text-[12px] font-semibold text-darkline tnum" aria-hidden>
+                    {s.n}
+                  </span>
+                </div>
+                <div className="display mt-4 text-[clamp(36px,4vw,46px)] leading-none tnum">
+                  {s.prefix}
+                  {s.figure}
+                  {s.suffix && <span className="ml-1 align-baseline text-[17px] text-muteddark">{s.suffix}</span>}
+                </div>
+                <p className="mt-3 max-w-xs text-[13.5px] leading-relaxed text-muteddark">{s.body}</p>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+        <div className="mt-12 border-t border-darkline pt-9 text-center">
+          <p className="display mx-auto max-w-2xl text-[clamp(19px,2.4vw,24px)] leading-snug">
+            Pilot on the levy. Scale on the evidence in Boost HQ.
+          </p>
+          <p className="mt-3 text-[12px] text-muteddark">Illustrative at list prices and RM5,000 average salary.</p>
+        </div>
       </div>
     </section>
   )
@@ -303,7 +360,7 @@ function Product() {
           align="center"
           eyebrow="The product"
           title="One coach, three surfaces"
-          sub="Aida coaches each person. The studio turns wins into shared plays. Boost HQ shows leadership the whole board."
+          sub="Boost Coach is the adoption layer for the AI seats you already bought. Aida coaches each person, the studio turns wins into shared plays, and Boost HQ shows leadership the whole board."
         />
         <div className="mt-10 flex flex-wrap justify-center gap-2">
           {TABS.map((t) => (
@@ -425,27 +482,53 @@ function Levels() {
   )
 }
 
-/* — 8. Testimonials — */
-function Testimonials() {
+/* — 8. The 90-day pilot — */
+const PILOT_STEPS = [
+  {
+    n: "01",
+    title: "Baseline",
+    body: "Everyone takes the Fitness Check. You see the real distribution, not the survey answers.",
+  },
+  {
+    n: "02",
+    title: "Coached",
+    body: "Champions train 10 minutes a day on their own work. Managers confirm the wins.",
+  },
+  {
+    n: "03",
+    title: "Re-test",
+    body: "Quarterly re-benchmark. Hours returned, in RM, next to what you paid. Scale or stop.",
+  },
+]
+
+function Pilot() {
   return (
     <section className={cn("bg-paper", SECTION_PAD, "pt-0 lg:pt-0")}>
       <div className={CONTAINER}>
-        <SectionHeading align="center" eyebrow="Field notes" title="Teams that made it stick" />
+        <SectionHeading
+          align="center"
+          eyebrow="The 90-day pilot"
+          title="We don't ask for faith. We ask for 90 days."
+          sub="Baseline, coach, re-test. Every claim on this page gets measured on your own team."
+        />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {TESTIMONIALS.map((t) => (
-            <Card key={t.name} className="flex flex-col p-6">
-              <p className="display flex-1 text-[17px] leading-snug">&ldquo;{t.quote}&rdquo;</p>
-              <div className="mt-6 flex items-center gap-3 border-t border-line pt-5">
-                <Avatar name={t.name} />
-                <div className="min-w-0">
-                  <div className="truncate text-[13.5px] font-semibold">{t.name}</div>
-                  <div className="truncate text-[12px] text-ink2">
-                    {t.title}, <span className="text-ink3">{t.company}</span>
-                  </div>
-                </div>
-              </div>
+          {PILOT_STEPS.map((s) => (
+            <Card key={s.n} className="p-6">
+              <div className="display text-[30px] leading-none text-accentink tnum">{s.n}</div>
+              <div className="mt-4 text-[14.5px] font-semibold">{s.title}</div>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-ink2">{s.body}</p>
             </Card>
           ))}
+        </div>
+        <div className="mx-auto mt-12 flex max-w-xl flex-col items-center gap-4 border-t border-line pt-9 text-center">
+          <Link to="/start" tabIndex={-1}>
+            <Button variant="accent" size="lg">
+              Run a 90-day pilot
+            </Button>
+          </Link>
+          <p className="text-[13px] text-ink3">
+            Backed by AI Boost Center, the team already training Malaysian workforces on AI.
+          </p>
         </div>
       </div>
     </section>
@@ -454,7 +537,7 @@ function Testimonials() {
 
 /* — 9. Pricing — */
 function tierLink(id: string): { to?: string; href?: string } {
-  if (id === "starter" || id === "pro") return { to: "/start" }
+  if (id === "starter") return { to: "/start" }
   return { href: `mailto:${BRAND.email}` }
 }
 
@@ -466,7 +549,7 @@ function Pricing() {
           align="center"
           eyebrow="Pricing"
           title="Pricing that scales from one seat to the whole company"
-          sub="Start free, alone. Bring the team when the habit proves itself."
+          sub="Benchmark everyone. Coach the champions. Sized so the levy carries the pilot."
         />
         <div className="mt-14 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {TIERS.map((t) => {
@@ -512,7 +595,9 @@ function Pricing() {
             )
           })}
         </div>
-        <p className="mt-8 text-center text-[13.5px] text-ink2">Team and Enterprise plans are HRD Corp claimable.</p>
+        <p className="mt-8 text-center text-[13.5px] text-ink2">
+          Champion seats are HRD Corp claimable. We file the paperwork with you.
+        </p>
       </div>
     </section>
   )
@@ -636,10 +721,11 @@ export default function LandingPage() {
         <Hero />
         <TrustStrip />
         <Problem />
+        <CfoMaths />
         <Product />
         <HowItWorks />
         <Levels />
-        <Testimonials />
+        <Pilot />
         <Pricing />
         <Faq />
         <FinalCta />

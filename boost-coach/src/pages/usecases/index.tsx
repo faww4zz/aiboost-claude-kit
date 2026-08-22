@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, Plus, Search, SearchX } from 'lucide-react'
-import type { UseCase } from '@/types'
+import { CheckCircle2, Plus, Search, SearchX, Trophy } from 'lucide-react'
+import type { UseCase, Win } from '@/types'
 import { Button, Card, Chip, EmptyState, Eyebrow, Stat } from '@/components/ui'
 import { useApp } from '@/lib/store'
 import { fmtMinutes } from '@/lib/util'
@@ -8,6 +8,7 @@ import { DEPT_FILTERS, USECASES } from '@/data/usecases'
 import UseCaseCard from './UseCaseCard'
 import UseCaseDetail from './UseCaseDetail'
 import BuildWizard from './BuildWizard'
+import WinModal from './WinModal'
 
 type DeptFilter = (typeof DEPT_FILTERS)[number]
 
@@ -20,7 +21,9 @@ export default function UseCasesPage() {
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
   const [wizardOpen, setWizardOpen] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
+  const [winOpen, setWinOpen] = useState(false)
+  const [winUc, setWinUc] = useState<UseCase | undefined>(undefined)
+  const [toast, setToast] = useState<{ title: string; sub?: string } | null>(null)
 
   /* Custom cases first, then the curated library. */
   const all = useMemo<UseCase[]>(() => [...customUseCases, ...USECASES], [customUseCases])
@@ -47,25 +50,26 @@ export default function UseCasesPage() {
 
   const openCase = openId ? all.find((u) => u.id === openId) : undefined
 
-  /* Escape closes the topmost layer: wizard first, then the detail panel. */
+  /* Escape closes the topmost layer: win modal, then wizard, then the detail panel. */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      if (wizardOpen) setWizardOpen(false)
+      if (winOpen) setWinOpen(false)
+      else if (wizardOpen) setWizardOpen(false)
       else if (openId) setOpenId(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [wizardOpen, openId])
+  }, [winOpen, wizardOpen, openId])
 
   /* Lock page scroll behind overlays. */
   useEffect(() => {
-    const locked = wizardOpen || openCase != null
+    const locked = wizardOpen || winOpen || openCase != null
     document.body.style.overflow = locked ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [wizardOpen, openCase])
+  }, [wizardOpen, winOpen, openCase])
 
   useEffect(() => {
     if (!toast) return
@@ -78,7 +82,17 @@ export default function UseCasesPage() {
     setWizardOpen(false)
     setQuery('')
     setDept(uc.dept as DeptFilter)
-    setToast(uc.title)
+    setToast({ title: 'Added to your library', sub: uc.title })
+  }
+
+  function openWinLog(uc?: UseCase) {
+    setWinUc(uc)
+    setWinOpen(true)
+  }
+
+  function handleWinLogged(w: Win) {
+    setWinOpen(false)
+    setToast({ title: 'Win logged. +1 fitness.', sub: w.task })
   }
 
   return (
@@ -92,10 +106,16 @@ export default function UseCasesPage() {
             Proven ways teams here put AI on real tasks. Copy the prompt, run it, make it yours.
           </p>
         </div>
-        <Button variant="accent" className="shrink-0" onClick={() => setWizardOpen(true)}>
-          <Plus className="h-4 w-4" />
-          Build your own
-        </Button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button variant="outline" onClick={() => openWinLog()}>
+            <Trophy className="h-4 w-4" />
+            Log a win
+          </Button>
+          <Button variant="accent" onClick={() => setWizardOpen(true)}>
+            <Plus className="h-4 w-4" />
+            Build your own
+          </Button>
+        </div>
       </div>
 
       {/* Stats strip */}
@@ -172,6 +192,7 @@ export default function UseCasesPage() {
           key={openCase.id}
           uc={openCase}
           isCustom={customIds.has(openCase.id)}
+          onLogWin={() => openWinLog(openCase)}
           onClose={() => setOpenId(null)}
         />
       ) : null}
@@ -181,13 +202,16 @@ export default function UseCasesPage() {
         <BuildWizard defaultDept={profile?.dept} onDone={handleWizardDone} onClose={() => setWizardOpen(false)} />
       ) : null}
 
+      {/* Win logger */}
+      {winOpen ? <WinModal uc={winUc} onLogged={handleWinLogged} onClose={() => setWinOpen(false)} /> : null}
+
       {/* Saved confirmation */}
       {toast ? (
         <Card className="fixed bottom-20 right-4 z-50 flex animate-fadeup items-center gap-2.5 p-3 pr-4 shadow-pop lg:bottom-6 lg:right-6">
           <CheckCircle2 className="h-[18px] w-[18px] shrink-0 text-good" />
           <div className="min-w-0">
-            <div className="text-[13px] font-semibold text-ink">Added to your library</div>
-            <div className="max-w-[240px] truncate text-[12px] text-ink3">{toast}</div>
+            <div className="text-[13px] font-semibold text-ink">{toast.title}</div>
+            {toast.sub ? <div className="max-w-[240px] truncate text-[12px] text-ink3">{toast.sub}</div> : null}
           </div>
         </Card>
       ) : null}

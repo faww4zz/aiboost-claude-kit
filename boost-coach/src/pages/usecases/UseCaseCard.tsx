@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import type { UseCase } from '@/types'
 import { Badge, Card } from '@/components/ui'
-import { DifficultyDots, MiniAvatar } from './shared'
+import { DifficultyDots, FreshnessBadge, MiniAvatar } from './shared'
 
 export default function UseCaseCard({
   uc,
@@ -45,6 +45,7 @@ export default function UseCaseCard({
           {uc.minutesSavedPerWeek} min/week
         </Badge>
         <span className="text-[12px] text-ink3">{uc.tool}</span>
+        <FreshnessBadge id={uc.id} />
         {uc.sharedBy ? (
           <span className="ml-auto inline-flex min-w-0 items-center gap-1.5 text-[12px] text-ink3">
             <MiniAvatar name={uc.sharedBy} />

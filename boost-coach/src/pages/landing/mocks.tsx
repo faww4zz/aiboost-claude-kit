@@ -1,7 +1,7 @@
 import { Badge, Card, CoachDot } from "@/components/ui"
 import { DistBar, ScoreDial, SERIES } from "@/components/charts"
 import { USECASES } from "@/data/usecases"
-import { CheckCircle2, Circle } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
 
 /* Composed JSX product mocks for the marketing page. Small, calm, and built
    from the real UI kit so they read as the actual product. */
@@ -47,16 +47,13 @@ export function HeroMock() {
         style={{ animationDelay: "460ms" }}
       >
         <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink3">Today&rsquo;s plan</div>
-        <div className="mt-3 space-y-2.5">
-          <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-good" />
-            <span className="text-[13px] text-ink3 line-through">Prompt drill: add constraints</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <Circle className="h-4 w-4 shrink-0 text-ink3" />
-            <span className="text-[13px] font-medium">Lesson: Delegating to AI</span>
-            <span className="ml-auto text-[11.5px] tnum text-ink3">12 min</span>
-          </div>
+        <div className="mt-3 flex items-center gap-2.5">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-good" />
+          <span className="text-[13px] font-medium">Today&rsquo;s rep · done</span>
+          <span className="ml-auto text-[11.5px] tnum text-ink3">10 min</span>
+        </div>
+        <div className="mt-2 text-[11.5px] text-ink3">
+          Prompt drill on your month-end close · <span className="tnum">6</span> day streak
         </div>
       </Card>
     </div>

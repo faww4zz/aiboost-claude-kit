@@ -1,18 +1,32 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowDownRight, ArrowUpDown, ArrowUpRight, Flame, Share2 } from 'lucide-react'
-import { Avatar, Badge, Button, Card, ProgressBar, Stat } from '@/components/ui'
+import { ArrowDownRight, ArrowUpDown, ArrowUpRight, FileText } from 'lucide-react'
+import { Badge, Button, Card, ProgressBar, Stat } from '@/components/ui'
 import { DistBar, SEQ, SERIES, TrendChart } from '@/components/charts'
 import { LEVELS, levelForScore } from '@/data/levels'
-import { ORG, ORG_DIST_TREND, TEAM, WEEKLY_ACTIVE, deptAverages } from '@/data/team'
+import {
+  AI_STACK,
+  ORG,
+  ORG_DIST_TREND,
+  ORG_WINS,
+  TEAM,
+  WEEKLY_ACTIVE,
+  WEEK_MOVERS,
+  deptAverages,
+  stackWaste,
+} from '@/data/team'
 import { cn, pct } from '@/lib/util'
 
-/* Boost HQ: the L&D admin view over the sample pilot cohort. */
+/* Boost HQ: the admin view a CFO can read. Headline row is money and
+   verified application, not product activity. */
 
 const AVG_SCORE = Math.round(TEAM.reduce((a, m) => a + m.score, 0) / TEAM.length)
 const TOTAL_LESSONS = TEAM.reduce((a, m) => a + m.lessonsDone, 0)
 const TOTAL_SHARED = TEAM.reduce((a, m) => a + m.useCasesShared, 0)
-const LAST_WEEK = WEEKLY_ACTIVE[WEEKLY_ACTIVE.length - 1]
+const WASTE = stackWaste()
+const RM_RETURNED = ORG_WINS.hoursPerMonth * ORG_WINS.loadedHourlyRM
+
+const fmtRM = (n: number) => `RM${n.toLocaleString('en-GB')}`
 
 const TREND_DATA = WEEKLY_ACTIVE.map((w) => ({ label: w.week, value: w.activePct }))
 
@@ -34,7 +48,6 @@ const MOVERS = LEVELS.map((l) => ({
   .slice(0, 2)
 
 const DEPT_ROWS = deptAverages()
-const TOP8 = [...TEAM].sort((a, b) => b.score - a.score).slice(0, 8)
 
 type SortKey = 'score' | 'name'
 
@@ -79,15 +92,42 @@ export default function HqPage() {
               {ORG.cohort} · <span className="tnum">{ORG.seats}</span> seats · admin preview with sample data
             </p>
           </div>
-          <span className="hairline-dark inline-flex shrink-0 items-center gap-1.5 rounded-full bg-darkcard px-3 py-1 text-[11px] font-semibold text-muteddark">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            Testing data
-          </span>
+          <div className="flex shrink-0 flex-col items-end gap-3">
+            <span className="hairline-dark inline-flex shrink-0 items-center gap-1.5 rounded-full bg-darkcard px-3 py-1 text-[11px] font-semibold text-muteddark">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Testing data
+            </span>
+            <Button variant="dark" size="sm" onClick={() => navigate('/app/hq/report')}>
+              <FileText className="h-3.5 w-3.5" />
+              Quarterly report
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* KPI row */}
+      {/* CFO strip: money and verified application first */}
       <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Card className="p-5">
+          <Stat
+            label="Hours returned / month"
+            value={ORG_WINS.hoursPerMonth}
+            sub={`${fmtRM(RM_RETURNED)} at loaded cost`}
+          />
+        </Card>
+        <Card className="p-5">
+          <Stat
+            label="Application rate"
+            value={pct(ORG_WINS.applicationRate)}
+            sub={`${ORG_WINS.verified} verified wins of ${ORG_WINS.claimed} claimed`}
+          />
+        </Card>
+        <Card className="p-5">
+          <Stat
+            label="License spend at risk"
+            value={`${fmtRM(WASTE.wasteRMMonth)}/mo`}
+            sub={`${WASTE.dormantSeats} dormant AI seats`}
+          />
+        </Card>
         <Card className="p-5">
           <Stat
             label="Average fitness"
@@ -95,22 +135,51 @@ export default function HqPage() {
             sub={<span className="font-semibold text-good">+9 vs June</span>}
           />
         </Card>
-        <Card className="p-5">
-          <Stat label="Weekly active" value={`${LAST_WEEK.activePct}%`} sub="of cohort coached this week" />
-        </Card>
-        <Card className="p-5">
-          <Stat label="Lessons completed" value={TOTAL_LESSONS} sub="across the cohort" />
-        </Card>
-        <Card className="p-5">
-          <Stat label="Use cases shared" value={TOTAL_SHARED} sub="adopted org-wide" />
-        </Card>
       </div>
+
+      {/* AI stack utilization: measure what they already bought */}
+      <Card className="mt-5 p-5">
+        <CardHead
+          title="The stack you already pay for"
+          sub={`Weekly active seats on every AI license ${ORG.name} pays for, from the baseline audit`}
+        />
+        <div className="mt-2 divide-y divide-line2">
+          {AI_STACK.map((t) => (
+            <div key={t.tool} className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:gap-4">
+              <div className="w-44 shrink-0">
+                <div className="text-[13.5px] font-semibold text-ink">{t.tool}</div>
+                <div className="tnum text-[11.5px] text-ink3">
+                  {t.seatsPaid} seats paid · RM{t.monthlyCostRM}/seat/mo
+                </div>
+              </div>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <ProgressBar value={(t.weeklyActive / t.seatsPaid) * 100} tone="ink" className="flex-1" />
+                <div className="tnum w-20 shrink-0 text-right text-[13px] text-ink2">
+                  <span className="font-bold text-ink">{t.weeklyActive}</span> of {t.seatsPaid}
+                </div>
+              </div>
+              <div className="tnum w-40 shrink-0 text-[12.5px] font-semibold text-good sm:text-right">
+                {t.sinceBaseline >= 0 ? '+' : ''}
+                {t.sinceBaseline} since baseline
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-1 border-t border-line2 pt-3 text-[12px] text-ink2">
+          Coaching is pointed at these licenses. Dormant seats above are the{' '}
+          <span className="tnum font-semibold text-ink">{fmtRM(WASTE.wasteRMMonth)}/mo</span> in the strip.
+        </div>
+      </Card>
 
       {/* Charts row */}
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card className="p-5">
           <CardHead title="Weekly active coaching" sub="Share of the cohort that coached with Aida each week" />
           <TrendChart className="mt-4" data={TREND_DATA} formatValue={(v) => `${v}%`} color={SERIES[0]} />
+          <div className="mt-3 border-t border-line2 pt-3 text-[12px] text-ink2">
+            <span className="tnum font-semibold text-ink">{TOTAL_LESSONS}</span> lessons completed ·{' '}
+            <span className="tnum font-semibold text-ink">{TOTAL_SHARED}</span> use cases shared · activity, not impact
+          </div>
         </Card>
         <Card className="p-5">
           <CardHead title="Fitness distribution" sub={`Share of the cohort at each level in ${LATEST_DIST.month}`} />
@@ -138,7 +207,44 @@ export default function HqPage() {
         </Card>
       </div>
 
-      {/* Departments + leaderboard */}
+      {/* Impact profiles: the evidence a renewal survives on */}
+      <Card className="mt-5 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <CardHead
+            title="Verified wins this month"
+            sub="Success Case Method: documented, manager-confirmed application"
+          />
+          <Badge tone="neutral" className="tnum">
+            {ORG_WINS.verified} verified this quarter
+          </Badge>
+        </div>
+        <div className="mt-2 divide-y divide-line2">
+          {ORG_WINS.profiles.map((p) => (
+            <div key={p.name} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="text-[13.5px] font-semibold text-ink">
+                  {p.name} · {p.task}
+                </div>
+                <div className="mt-0.5 text-[12.5px] text-ink3">Artifact: {p.artifact}</div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Badge tone="good" className="tnum">
+                  {p.minutesSavedPerWeek} min/week
+                </Badge>
+                {p.confirmed ? <Badge tone="good">Confirmed</Badge> : <Badge tone="neutral">Awaiting manager</Badge>}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-1 border-t border-line2 pt-3 text-[12.5px] text-ink2">
+          <span className="tnum font-semibold text-ink">
+            {ORG_WINS.zeroApplication} of {TEAM.length}
+          </span>{' '}
+          have no application yet · top blocker: {ORG_WINS.topBlocker.charAt(0).toLowerCase() + ORG_WINS.topBlocker.slice(1)}
+        </div>
+      </Card>
+
+      {/* Departments + this week's movement */}
       <div className="mt-5 grid gap-5 lg:grid-cols-5">
         <Card className="p-5 lg:col-span-2">
           <CardHead title="By department" sub="Average fitness score per team" />
@@ -157,32 +263,31 @@ export default function HqPage() {
         </Card>
 
         <Card className="p-5 lg:col-span-3">
-          <CardHead title="Leaderboard" sub="Top of the cohort this quarter" />
-          <div className="mt-2 divide-y divide-line2">
-            {TOP8.map((m, i) => (
-              <div key={m.id} className="flex items-center gap-3 py-2.5">
-                <div className={cn('tnum w-6 shrink-0 text-center text-[13px]', i < 3 ? 'font-bold text-accentink' : 'text-ink3')}>
-                  {i + 1}
-                </div>
-                <Avatar name={m.name} />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13.5px] font-semibold text-ink">{m.name}</div>
-                  <div className="truncate text-[12px] text-ink3">{m.role}</div>
-                </div>
-                <Badge tone="neutral" className="hidden sm:inline-flex">
-                  {m.dept}
-                </Badge>
-                <div className="tnum w-8 shrink-0 text-right text-[14px] font-bold text-ink">{m.score}</div>
-                <div className="flex w-11 shrink-0 items-center gap-1 text-[12.5px] text-ink2">
-                  <Flame className="h-3.5 w-3.5 shrink-0 text-accentink" />
-                  <span className="tnum">{m.streak}</span>
-                </div>
-                <div className="hidden w-10 shrink-0 items-center gap-1 text-[12.5px] text-ink2 md:flex">
-                  <Share2 className="h-3.5 w-3.5 shrink-0 text-ink3" />
-                  <span className="tnum">{m.useCasesShared}</span>
+          <CardHead title="This week's movement" sub="Which departments put the minutes in this week" />
+          <div className="mt-4 space-y-3.5">
+            {WEEK_MOVERS.map((m) => (
+              <div key={m.dept} className="flex items-center gap-3">
+                <div className="w-24 shrink-0 truncate text-[13.5px] font-semibold text-ink sm:w-28">{m.dept}</div>
+                <ProgressBar value={(m.minutesPerPerson / 40) * 100} tone="ink" className="flex-1" />
+                <div className="tnum w-8 shrink-0 text-right text-[14px] font-bold text-ink">{m.minutesPerPerson}</div>
+                <div
+                  className={cn(
+                    'tnum flex w-12 shrink-0 items-center justify-end gap-0.5 text-[12.5px] font-semibold',
+                    m.delta >= 0 ? 'text-good' : 'text-ink3',
+                  )}
+                >
+                  {m.delta >= 0 ? (
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <ArrowDownRight className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  {m.delta >= 0 ? `+${m.delta}` : m.delta}
                 </div>
               </div>
             ))}
+          </div>
+          <div className="mt-4 border-t border-line2 pt-3 text-[12px] text-ink3">
+            Training minutes per person · resets Monday
           </div>
         </Card>
       </div>
@@ -212,12 +317,12 @@ export default function HqPage() {
                     onClick={() => toggleSort('score')}
                     className="inline-flex items-center gap-1 uppercase tracking-wide transition-colors hover:text-ink"
                   >
-                    Score
+                    Fitness
                     <ArrowUpDown className="h-3 w-3" />
                   </button>
                 </th>
                 <th className="py-2 pr-4 text-right font-semibold">Lessons</th>
-                <th className="py-2 pr-4 text-right font-semibold">Shared</th>
+                <th className="py-2 pr-4 text-right font-semibold">Wins</th>
                 <th className="py-2 font-semibold">Last active</th>
               </tr>
             </thead>
@@ -246,12 +351,17 @@ export default function HqPage() {
       {/* Bottom CTA */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#f2cabb] bg-accentsoft p-5 lg:p-6">
         <div>
-          <div className="text-[15px] font-semibold text-ink">This is the view your L&D team gets on day one.</div>
-          <p className="mt-0.5 text-[13px] text-ink2">Cohort health, adoption trends, and who to promote as champions.</p>
+          <div className="text-[15px] font-semibold text-ink">The numbers your CFO asks for at renewal.</div>
+          <p className="mt-0.5 text-[13px] text-ink2">
+            License utilization, hours returned, and verified wins with names attached.
+          </p>
         </div>
-        <Button variant="outline" onClick={() => navigate('/')}>
-          See the pitch
-        </Button>
+        <div className="flex flex-wrap gap-2.5">
+          <Button onClick={() => navigate('/app/hq/report')}>Quarterly report</Button>
+          <Button variant="outline" onClick={() => navigate('/')}>
+            See the pitch
+          </Button>
+        </div>
       </div>
     </div>
   )

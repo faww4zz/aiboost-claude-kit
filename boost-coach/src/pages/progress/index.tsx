@@ -10,6 +10,7 @@ import { CERTS } from '@/data/certs'
 import { deptAverages } from '@/data/team'
 import { clamp, cn } from '@/lib/util'
 import type { SkillId } from '@/types'
+import { PromptsRail, WinsSection } from './Wins'
 
 /* Deterministic synthetic series for the testing build. Everything derives
    from live state (score, lessons done), so charts move as you train. */
@@ -52,6 +53,7 @@ export default function ProgressPage() {
   const level = useLevel()
   const streak = useStreak()
   const quality = useCoachQuality()
+  const winCount = useApp((s) => s.wins.length)
 
   const done = completedLessons.length
   const gained = Math.round(done * 1.5)
@@ -97,7 +99,7 @@ export default function ProgressPage() {
     return `${p < 5 ? p.toFixed(1) : Math.round(p)}%`
   }
 
-  const earnedCount = CERTS.filter((c) => c.earned({ score, completedLessons })).length
+  const earnedCount = CERTS.filter((c) => c.earned({ score, completedLessons, wins: winCount })).length
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-8 lg:py-10 animate-fadeup">
@@ -143,17 +145,21 @@ export default function ProgressPage() {
             <TrendingUp className="h-4 w-4" />
             <span className="tnum">+{gained} pts from training</span>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
-            <div>
-              <div className="text-[12px] font-medium text-ink3">Lessons done</div>
+          <div className="mt-4 grid grid-cols-4 gap-3 border-t border-line pt-4">
+            <div title="Lessons completed">
+              <div className="text-[12px] font-medium text-ink3">Lessons</div>
               <div className="mt-0.5 text-[20px] font-semibold text-ink tnum">{done}</div>
             </div>
-            <div>
-              <div className="text-[12px] font-medium text-ink3">Day streak</div>
+            <div title="Working-day streak. Weekends are free.">
+              <div className="text-[12px] font-medium text-ink3">Streak</div>
               <div className="mt-0.5 text-[20px] font-semibold text-ink tnum">{streak}</div>
             </div>
+            <div title="Wins logged on real work. See the full record below.">
+              <div className="text-[12px] font-medium text-ink3">Wins</div>
+              <div className="mt-0.5 text-[20px] font-semibold text-ink tnum">{winCount}</div>
+            </div>
             <div title="Share of Aida's replies you marked helpful. Rate replies in Coach.">
-              <div className="text-[12px] font-medium text-ink3">Aida helpful</div>
+              <div className="text-[12px] font-medium text-ink3">Helpful</div>
               <div className="mt-0.5 text-[20px] font-semibold text-ink tnum">
                 {quality.total ? `${quality.pct}%` : '—'}
               </div>
@@ -223,6 +229,12 @@ export default function ProgressPage() {
         </Card>
       </div>
 
+      {/* — Wins: the application evidence record — */}
+      <WinsSection />
+
+      {/* — My prompts: the library Practice builds — */}
+      <PromptsRail />
+
       {/* — Certifications — */}
       <section className="mt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -233,7 +245,7 @@ export default function ProgressPage() {
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {CERTS.map((cert) => {
-            const isEarned = cert.earned({ score, completedLessons })
+            const isEarned = cert.earned({ score, completedLessons, wins: winCount })
             return (
               <Card key={cert.id} className={cn('p-5', isEarned ? 'ring-2 ring-good' : 'opacity-70')}>
                 <div className="flex items-start justify-between gap-3">
