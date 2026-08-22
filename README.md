@@ -66,6 +66,12 @@ The bundled skills are the work of their original authors, included here to make
 
 ---
 
+## Boost Coach (product prototype)
+
+[`boost-coach/`](boost-coach/) holds a working testing build of **Boost Coach**, AIBC's AI coaching platform: a personal AI coach (Aida), the AI Fitness Check, skill programs, a use-case library, and the Boost HQ team dashboard. It recreates the Section AI product category with original AIBC branding. See [`boost-coach/README.md`](boost-coach/README.md) to run it and [`boost-coach/docs/PRD.md`](boost-coach/docs/PRD.md) for the teardown and spec.
+
+---
+
 ## Need help?
 
 AI Boost Center — Malaysia's AI Adoption Partner
