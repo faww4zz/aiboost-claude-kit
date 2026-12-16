@@ -1,6 +1,6 @@
 {
   "name": "aiboost-starter",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "AI Boost Center starter kit for new Claude Code users. One install bundles six skills (prompt-master, humanizer, researcher, caveman, find-skills, frontend-slides) plus /welcome and /setup-kit. Run /welcome to get oriented.",
   "author": {
     "name": "Fawwaz Bin Abd Razak",

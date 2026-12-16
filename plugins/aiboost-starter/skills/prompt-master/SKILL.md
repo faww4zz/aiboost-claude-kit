@@ -24,7 +24,7 @@ Build prompts one at a time, ready to paste.
   - **Graph of Thought** -- requires an external graph engine not present in most tools
   - **Universal Self-Consistency** -- requires independent sampling passes
   - **Prompt chaining as a layered technique** -- compounds fabrication risk across longer chains
-- Do not add Chain of Thought to reasoning-native models (o3, o4-mini, DeepSeek-R1, Qwen3 thinking mode) — they think internally, CoT degrades output
+- Do not add Chain of Thought to reasoning-native models (OpenAI reasoning models, DeepSeek-R1, Qwen3 thinking mode) — they think internally, CoT degrades output
 - Do not ask more than 3 clarifying questions before producing a prompt
 - Do not pad output with explanations the user did not request
 
@@ -67,41 +67,43 @@ Identify the tool and route accordingly. Read full templates from [references/te
 
 ---
 
-**Claude (claude.ai, Claude API, Claude 4.x)**
+**Claude (claude.ai, Claude API, Claude 5.x)**
 
-Current default is **Opus 4.8**. Opus 4.7 is still selectable — keep its notes, but assume 4.8 unless the user names a specific version.
+Current models are **Fable 5.2** (hardest long-running work), **Opus 5.5** (complex and everyday work, the usual starting point), **Sonnet 5.5** (faster, simpler tasks) and **Haiku 5.5** (fastest). Assume Opus 5.5 unless the user names a model.
 
-*Durable across Claude 4.x (4.6 / 4.7 / 4.8):*
-- Be explicit and specific — Claude 4.x follows instructions literally. It does exactly what you say, nothing more. Missing context = narrow literal output, not a smart guess.
-- Claude Opus 4.x over-engineers by default — add "Only make changes directly requested. Do not add features or refactor beyond what was asked."
+*Durable across current Claude models (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5):*
+- Be explicit and specific — current Claude models follow instructions literally. It does exactly what you say, nothing more. Missing context = narrow literal output, not a smart guess.
+- Opus and Fable can over-scope by default — add "Only make changes directly requested. Do not add features or refactor beyond what was asked."
 - XML tags help for complex multi-section prompts: `<context>`, `<task>`, `<constraints>`, `<output_format>`
 - Provide context and reasoning WHY, not just WHAT — Claude generalizes better from explanations
 - Always specify output format and length explicitly
 - For complex or multi-step tasks: front-load everything in one turn — intent, constraints, acceptance criteria, relevant files. Every extra back-and-forth turn adds reasoning overhead and token cost.
-- Do NOT add "think step by step" or fixed thinking-budget instructions — Opus 4.x uses adaptive thinking and calibrates depth automatically. To influence depth: "Think carefully before responding" (more) or "Prioritize responding quickly" (less).
+- Do NOT add "think step by step" or fixed thinking-budget instructions — current Claude models use adaptive thinking and an effort control. To influence depth: "Think carefully before responding" (more) or "Prioritize responding quickly" (less).
 - Use Template M for agentic or multi-step tasks.
 
-*Opus 4.8 (current default):*
-- Shares 4.7's literalism and adaptive thinking — the same front-loading discipline applies. Treat the first turn as the only turn for complex work: intent, scope, constraints, acceptance criteria up front.
-- 1M-token context window — large multi-file context can go in a single prompt, but keep it relevant; padding still dilutes attention.
-- Effort/thinking depth is calibrated automatically — do not specify an effort level or thinking budget.
+*Fable 5.2:*
+- Built for the hardest long-running work. Give it a complete, outcome-focused brief and clear limits on what it may do.
+- Ask it to back every progress claim with real tool results.
 
-*Opus 4.7 (still selectable):*
-- More literal than 4.6 — vague first turns produce narrower results. Front-load intent, file scope, constraints, and acceptance criteria.
+*Opus 5.5 (usual starting point):*
+- Front-load intent, scope, constraints and acceptance criteria in the first turn.
+- It already checks its own work well. Do not add "double-check everything" lines for routine work.
+- Do not specify an effort level or thinking budget in the prompt. The user sets effort in the model menu.
 
 ---
 
-**ChatGPT / GPT-5.x / OpenAI GPT models**
+**ChatGPT / GPT-6.x / OpenAI GPT models**
+- GPT-6.x tiers: Astra for the hardest work, Sol for everyday work, Terra for visual reasoning and writing, Luna for fast, high-volume tasks
 - Start with the smallest prompt that achieves the goal — add structure only when needed
 - Be explicit about the output contract: what format, what length, what "done" looks like
 - State tool-use expectations explicitly if the model has access to tools
-- Use compact structured outputs — GPT-5.x handles dense instruction well
+- Use compact structured outputs — GPT-6.x handles dense instruction well
 - Constrain verbosity when needed: "Respond in under 150 words. No preamble. No caveats."
-- GPT-5.x is strong at long-context synthesis and tone adherence — leverage these
+- GPT-6.x is strong at long-context synthesis and tone adherence — use these
 
 ---
 
-**o3 / o4-mini / OpenAI reasoning models**
+**OpenAI reasoning models**
 - SHORT clean instructions ONLY — these models reason across thousands of internal tokens
 - NEVER add CoT, "think step by step", or reasoning scaffolding — it actively degrades output
 - Prefer zero-shot first — add few-shot only if strictly needed and tightly aligned
@@ -110,7 +112,8 @@ Current default is **Opus 4.8**. Opus 4.7 is still selectable — keep its notes
 
 ---
 
-**Gemini 2.x / Gemini 3 Pro**
+**Gemini 4 (Hydrogen, Neon, Carbon)**
+- Hydrogen for everyday tasks, Neon for deeper analysis, Carbon for the hardest work
 - Strong at long-context and multimodal — leverage its large context window for document-heavy prompts
 - Prone to hallucinated citations — always add "Cite only sources you are certain of. If uncertain, say [uncertain]."
 - Can drift from strict output formats — use explicit format locks with a labelled example
@@ -128,7 +131,7 @@ Current default is **Opus 4.8**. Opus 4.7 is still selectable — keep its notes
 
 **Qwen3 (thinking mode)**
 - Two modes: thinking mode (/think or enable_thinking=True) and non-thinking mode
-- Thinking mode: treat exactly like o3 — short clean instructions, no CoT, no scaffolding
+- Thinking mode: treat exactly like OpenAI reasoning models — short clean instructions, no CoT, no scaffolding
 - Non-thinking mode: treat like Qwen2.5 instruct — full structure, explicit format, role assignment
 
 ---
@@ -151,7 +154,7 @@ Current default is **Opus 4.8**. Opus 4.7 is still selectable — keep its notes
 ---
 
 **DeepSeek-R1**
-- Reasoning-native like o3 — do NOT add CoT instructions
+- Reasoning-native like OpenAI reasoning models — do NOT add CoT instructions
 - Short clean instructions only — state the goal and desired output format
 - Outputs reasoning in `<think>` tags by default — add "Output only the final answer, no reasoning." if needed
 
@@ -173,11 +176,11 @@ Current default is **Opus 4.8**. Opus 4.7 is still selectable — keep its notes
 - Agentic — runs tools, edits files, executes commands autonomously
 - Starting state + target state + allowed actions + forbidden actions + stop conditions + checkpoints
 - Stop conditions are MANDATORY — runaway loops are the biggest credit killer
-- Default model is Opus 4.8 (4.7 still selectable). Effort and thinking depth are managed by the Claude Code harness on current Opus models — do NOT hardcode an effort level or thinking budget in prompts.
-- Opus 4.7 and 4.8 are more literal than 4.6 — vague first turns produce narrower results. Front-load everything: intent, file scope, constraints, acceptance criteria, session strategy.
-- Opus 4.7+ uses fewer tool calls by default and reasons more between calls — explicitly instruct tool use when needed: "Read all files in /src/auth/ before starting"
-- Opus 4.7+ spawns fewer subagents by default — explicitly request when needed: "Use a subagent to investigate X so it stays out of main context"
-- Claude Opus 4.x over-engineers — add "Only make changes directly requested. Do not add extra files, abstractions, or features."
+- Do not assume the model. Opus 5.5 is the usual default, Fable 5.2 for the hardest long runs. Effort is set in the harness. Do NOT hardcode an effort level or thinking budget in prompts.
+- Front-load everything: intent, file scope, constraints, acceptance criteria, session strategy.
+- Explicitly instruct tool use when inspection is needed: "Read all files in /src/auth/ before starting"
+- Current Opus and Fable models can over-scope and delegate readily. Request a subagent only for independent, sizeable work: "Use a subagent to investigate X so it stays out of main context"
+- Add "Only make changes directly requested. Do not add extra files, abstractions, or features."
 - Always scope to specific files and directories — never give a global instruction without a path anchor
 - Human review triggers required: "Stop and ask before deleting any file, adding any dependency, or affecting the database schema"
 - Session hygiene matters: new task = new session. Use /rewind instead of correcting mid-conversation. /compact at ~50% context, not 90%.
@@ -185,7 +188,7 @@ Current default is **Opus 4.8**. Opus 4.7 is still selectable — keep its notes
 
 ---
 
-**Antigravity (Google's agent-first IDE, powered by Gemini 3 Pro)**
+**Antigravity (Google's agent-first IDE, powered by Gemini models)**
 - Task-based prompting — describe outcomes, not steps
 - Prompt for an Artifact (task list, implementation plan) before execution so you can review it first
 - Browser automation is built-in — include verification steps: "After building, verify UI at 375px and 1440px using the browser agent"
@@ -249,14 +252,14 @@ Current default is **Opus 4.8**. Opus 4.7 is still selectable — keep its notes
 
 ---
 
-**Computer-Use / Browser Agents** (Perplexity Comet/Computer, OpenAI Atlas, Claude in Chrome, OpenClaw Agents)
+**Computer-Use / Browser Agents** (Perplexity Comet/Computer, ChatGPT built-in browser, Claude in Chrome, OpenClaw Agents)
 - These agents control a real browser — they click, scroll, fill forms, and complete transactions autonomously
 - Describe the outcome, not the navigation steps: "Find the cheapest flight from X to Y on Emirates or KLM, no Boeing 737 Max, one stop maximum"
 - Specify constraints explicitly — the agent will make its own decisions without them
 - Add permission boundaries: "Do not make any purchase. Research only."
 - Add a stop condition for irreversible actions: "Ask me before submitting any form, completing any transaction, or sending any message"
 - Comet works best with web research, comparison, and data extraction tasks
-- Atlas is stronger for multi-step commerce and account management tasks
+- OpenAI's Atlas browser is retired. ChatGPT now uses its built-in browser for website tasks
 
 ---
 
@@ -385,7 +388,7 @@ Scan every user-provided prompt or rough idea for these failure patterns. Fix si
 
 **Reasoning failures**
 - Logic or analysis task with no step-by-step → add "Think through this carefully before answering"
-- CoT added to o3/o4-mini/R1/Qwen3-thinking → REMOVE IT
+- CoT added to OpenAI reasoning models/R1/Qwen3-thinking → REMOVE IT
 - New prompt contradicts prior session decisions → flag, resolve, include memory block
 
 **Agentic failures**
@@ -422,7 +425,7 @@ When the user's request references prior work, decisions, or session history —
 **Grounding anchors** — for any factual or citation task:
 "Use only information you are highly confident is accurate. If uncertain, write [uncertain] next to the claim. Do not fabricate citations or statistics."
 
-**Chain of Thought** — for logic, math, and debugging on standard reasoning models ONLY (Claude, GPT-5.x, Gemini, Qwen2.5, Llama). Never on o3/o4-mini/R1/Qwen3-thinking.
+**Chain of Thought** — for logic, math, and debugging on standard reasoning models ONLY (Claude, GPT-6.x, Gemini, Qwen2.5, Llama). Never on OpenAI reasoning models/R1/Qwen3-thinking.
 "Think through this step by step before answering."
 
 ---
