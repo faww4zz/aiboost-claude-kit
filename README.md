@@ -33,6 +33,26 @@ Then type `/welcome` to get started, and `/setup-kit` to add superpowers.
 
 ---
 
+## Automation Finder v2 (test version)
+
+A separate plugin that helps one person choose what to give to AI first. It works for staff, managers and owners. It asks about your repeated tasks, then shows how many hours they take each month. It puts them in four boxes: Build first, Plan it, Small win and Leave it. After that it shows the time for each step now and with AI, before you build anything. When you are ready, it writes the skill for Copilot, ChatGPT, Claude or Gemini.
+
+```
+/plugin marketplace add faww4zz/aiboost-claude-kit
+/plugin install automation-finder-v2
+```
+
+Then type `/automation-finder-v2`, or ask "what should I automate?" The hours come from your own numbers. The time saved is an estimate until you test it.
+
+To get a newer version later, run these two lines in a terminal, then restart Claude Code:
+
+```
+claude plugin marketplace update aiboost-claude-kit
+claude plugin update automation-finder-v2@aiboost-claude-kit
+```
+
+---
+
 ## Prefer one plain-English prompt? Paste this into Claude Code
 
 If the slash commands feel fiddly, just paste this message to Claude and it will do it for you:

@@ -5,14 +5,19 @@
     "email": "fawwaz@aiboostcenter.com"
   },
   "metadata": {
-    "description": "AI Boost Center's starter kit for new Claude Code users. Onboarding, setup helper, and the prompt-master skill.",
-    "version": "1.0.0"
+    "description": "AI Boost Center's kit for AI training participants. A starter plugin for new Claude Code users, and Automation Finder v2.",
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "aiboost-starter",
       "source": "./plugins/aiboost-starter",
       "description": "Get set up on Claude Code in minutes: a /welcome orientation, a /setup-kit installer for the recommended skills, and the prompt-master skill built in."
+    },
+    {
+      "name": "automation-finder-v2",
+      "source": "./plugins/automation-finder-v2",
+      "description": "See how many hours your repeated tasks take, sort them into four boxes, check the time saved step by step, then build the best one as a skill for Copilot, ChatGPT, Claude or Gemini."
     }
   ]
 }
